@@ -1,5 +1,10 @@
 """
 一键生成提交材料：测试音频、FFT 验证图、离线频谱分析图。
+
+按顺序执行：
+  1. generate_test_audio  → audio_samples/
+  2. validation           → results/*_spectrum.png
+  3. analyze_audio        → results/*_analysis.png
 """
 
 from __future__ import annotations

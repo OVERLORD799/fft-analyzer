@@ -1,5 +1,9 @@
 """
 离线音频频谱分析（分帧、加窗、主峰标注），输出图像供报告使用。
+
+用法：
+  python analyze_audio.py audio_samples/A4_440Hz.wav
+  python analyze_audio.py audio.wav --window rectangular --frame 2048 --out results
 """
 
 from __future__ import annotations
@@ -20,8 +24,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="离线音频频谱分析")
     parser.add_argument("audio", help="wav 路径")
     parser.add_argument("--window", choices=["hamming", "rectangular"], default="hamming")
-    parser.add_argument("--frame", type=int, default=2048)
-    parser.add_argument("--out", default="results")
+    parser.add_argument("--frame", type=int, default=2048, help="FFT 点数（帧长）")
+    parser.add_argument("--out", default="results", help="图像输出目录")
     args = parser.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -31,7 +35,9 @@ def main() -> None:
     fs = result["sample_rate"]
     t = np.arange(len(result["signal"])) / fs
 
+    # 三行子图：时域 / 选定窗的幅度谱 / 两种窗对比
     fig, axes = plt.subplots(3, 1, figsize=(10, 8))
+
     axes[0].plot(t, result["signal"])
     axes[0].set_title("时域波形（归一化）")
     axes[0].set_xlabel("时间 (s)")
@@ -49,16 +55,16 @@ def main() -> None:
       va="top",
     )
 
-    # 对比两种窗
+    # 同一帧上对比汉明窗与矩形窗（课设要求）
     from signal_processing import analyze_frame
 
-    f_h, m_h, p_h = analyze_frame(result["frame"], fs, WindowType.HAMMING)
-    f_r, m_r, p_r = analyze_frame(result["frame"], fs, WindowType.RECTANGULAR)
+    f_h, m_h, _ = analyze_frame(result["frame"], fs, WindowType.HAMMING)
+    f_r, m_r, _ = analyze_frame(result["frame"], fs, WindowType.RECTANGULAR)
     axes[2].plot(f_h, m_h, label="汉明窗")
     axes[2].plot(f_r, m_r, alpha=0.7, label="矩形窗")
     axes[2].set_title("窗函数对比（同一帧）")
     axes[2].legend()
-    axes[2].set_xlim(0, min(2000, fs / 2))
+    axes[2].set_xlim(0, min(2000, fs / 2))  # 低频段便于观察主峰差异
 
     plt.tight_layout()
     base = os.path.splitext(os.path.basename(args.audio))[0]

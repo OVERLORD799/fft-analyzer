@@ -1,5 +1,11 @@
 """
-课程设计统一入口。
+课程设计统一入口 — 通过子命令调用各功能模块。
+
+示例：
+  python main.py gui          启动实时频谱 GUI
+  python main.py validate     FFT 正确性验证
+  python main.py prepare      一键生成提交材料
+  python main.py analyze audio_samples/A4_440Hz.wav
 """
 
 from __future__ import annotations
@@ -25,6 +31,7 @@ def main() -> None:
 
     args = parser.parse_args()
 
+    # 延迟导入，避免 GUI 启动时加载不必要的模块
     if args.cmd == "validate":
         from validation import main as run
 
